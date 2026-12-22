@@ -1,0 +1,13 @@
+﻿import fs from "node:fs";
+const f = "src/car/vehicles.ts";
+let s = fs.readFileSync(f, "utf8");
+const start = s.indexOf("  // real glass panes fitted over the cabin: rear window and both side windows");
+const endMark = "    body.add(fg);\n  }\n";
+const end = s.indexOf(endMark, start) + endMark.length;
+const block = s.slice(start, end);
+s = s.slice(0, start) + s.slice(end);
+const anchor = "  const tailPos: V3 = [0, hlY + 0.05, -dims.length * 0.5];\n";
+if (!s.includes(anchor)) throw new Error("anchor missing");
+s = s.replace(anchor, anchor + "\n" + block);
+fs.writeFileSync(f, s, "utf8");
+console.log("moved");
